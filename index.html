@@ -4213,7 +4213,7 @@ body.tablet #touch.foot.subopen #tPow {
 <script>
 (()=>{
 'use strict';
-const BUILD_ID='16ebda6527';window.__BUILD=BUILD_ID;
+const BUILD_ID='5d13b97443';window.__BUILD=BUILD_ID;
 // 共通の土台：DOM参照・保存(store)・乱数(RR)・数学ヘルパー
 const $ = id => document.getElementById(id);
 const cv = $('c');
@@ -10379,8 +10379,28 @@ function updateFooting(dt) {
     else player.wz = 0;
   }
 }
+// 動いている車両→人のはね判定のための人のグリッド（v82：フェーズ1の空間分割）。
+// 全件走査の置き換えで、候補はグリッドで絞り、番号の昇順に処理するので対象・順序・結果は全件走査と同一。
+// collisions() の間は人の位置は変わらない（knockPed は速度と状態だけを変える）ので、
+// 最初に作ったグリッドをその呼び出しの最後まで使える。セルの配列は使い回す
+const PEDCS = 128,
+  pedGrid = new Map(),
+  pedCand = [],
+  pedCmp = (x, y) => x - y;
+let pedGridOK = false;
+function buildPedGrid() {
+  for (const cell of pedGrid.values()) cell.length = 0;
+  for (let i = 0; i < peds.length; i++) {
+    const q = peds[i],
+      key = (Math.floor(q.x / PEDCS) + 8) * 256 + (Math.floor(q.y / PEDCS) + 8);
+    let cell = pedGrid.get(key);
+    if (!cell) pedGrid.set(key, (cell = []));
+    cell.push(i);
+  }
+}
 function collisions() {
   const p = player;
+  pedGridOK = false;
   if (isHeli(p)) return; // ヘリは車・人と当たらない（建物は sim/heli.js）
   const foot = p.spec.draw === 'foot';
   const crush = !OF.dead && !p.burning && p.spec.draw === 'tank';
@@ -10564,8 +10584,27 @@ function collisions() {
       }
     }
     if (am && (A.mode === 'phys' || A.mode === 'drive')) {
-      const kr = (A.l / 2 + 3) ** 2;
-      for (const q of peds) {
+      // 人の全件走査をグリッドで絞る（v82）。候補の集合は円の範囲を含むセルから集めるため全件走査の対象を
+      // 漏らさず、番号順に処理するので順序も同一。状態と距離の判定は元の条件のまま候補ごとに効かせる
+      if (!pedGridOK) {
+        buildPedGrid();
+        pedGridOK = true;
+      }
+      const kr = (A.l / 2 + 3) ** 2,
+        krR = A.l / 2 + 3;
+      pedCand.length = 0;
+      const cx0 = Math.floor((A.x - krR) / PEDCS),
+        cx1 = Math.floor((A.x + krR) / PEDCS),
+        cz0 = Math.floor((A.y - krR) / PEDCS),
+        cz1 = Math.floor((A.y + krR) / PEDCS);
+      for (let cx = cx0; cx <= cx1; cx++)
+        for (let cz = cz0; cz <= cz1; cz++) {
+          const cell = pedGrid.get((cx + 8) * 256 + (cz + 8));
+          if (cell) for (let k = 0; k < cell.length; k++) pedCand.push(cell[k]);
+        }
+      pedCand.sort(pedCmp);
+      for (let k = 0; k < pedCand.length; k++) {
+        const q = peds[pedCand[k]];
         if (q.gone || q.state === 'down' || q.state === 'cuffed' || (A.riot && q.inc === A.riot)) continue; // 暴動の車は仲間をはねない（sim/riot.js）。gone は消去済みを再び倒さないため
         if ((q.x - A.x) ** 2 + (q.y - A.y) ** 2 < kr) knockPed(q, A.vx * 0.8, A.vy * 0.8);
       }
@@ -25470,47 +25509,71 @@ function ctrlWarnSet(id) {
 const NN = (NB + 1) * (NB + 1),
   dist = new Float64Array(NN * 4),
   prev = new Int32Array(NN * 4);
-const heap = [];
+// ヒープはコストと状態の並行配列で持つ（v82：[c, s] の小配列を作らない。比較と交換の順序は元の実装と同一で、取り出す順序は変わらない）
+const hpC = [],
+  hpS = [],
+  hpOut = [0, 0];
+let hpN = 0;
 function hpush(c, s) {
-  heap.push([c, s]);
-  let i = heap.length - 1;
+  let i = hpN++;
+  hpC[i] = c;
+  hpS[i] = s;
   while (i > 0) {
     const p = (i - 1) >> 1;
-    if (heap[p][0] <= heap[i][0]) break;
-    [heap[p], heap[i]] = [heap[i], heap[p]];
+    if (hpC[p] <= hpC[i]) break;
+    const tc = hpC[p],
+      ts = hpS[p];
+    hpC[p] = hpC[i];
+    hpS[p] = hpS[i];
+    hpC[i] = tc;
+    hpS[i] = ts;
     i = p;
   }
 }
 function hpop() {
-  const top = heap[0],
-    l = heap.pop();
-  if (heap.length) {
-    heap[0] = l;
+  hpOut[0] = hpC[0];
+  hpOut[1] = hpS[0];
+  const lc = hpC[--hpN],
+    ls = hpS[hpN];
+  if (hpN > 0) {
+    hpC[0] = lc;
+    hpS[0] = ls;
     let i = 0;
     for (;;) {
       const a = 2 * i + 1,
         b = a + 1;
       let m = i;
-      if (a < heap.length && heap[a][0] < heap[m][0]) m = a;
-      if (b < heap.length && heap[b][0] < heap[m][0]) m = b;
+      if (a < hpN && hpC[a] < hpC[m]) m = a;
+      if (b < hpN && hpC[b] < hpC[m]) m = b;
       if (m === i) break;
-      [heap[m], heap[i]] = [heap[i], heap[m]];
+      const tc = hpC[m],
+        ts = hpS[m];
+      hpC[m] = hpC[i];
+      hpS[m] = hpS[i];
+      hpC[i] = tc;
+      hpS[i] = ts;
       i = m;
     }
   }
-  return top;
+  return hpOut;
 }
 const pen = (a, b) => (a === b ? 0 : b === ((a + 2) & 3) ? 900 : 70);
-function dijkstra(si, sj, sd) {
+// targets（目的地の状態の集合）を渡すと、その全部が確定した時点で探索を打ち切る（v82）。
+// 確定した状態の dist・prev は全探索した場合と同一なので、経路の結果は変わらない。
+// 目的地に届かない状態は確定しないため、その場合は従来どおり最後まで探索する
+function dijkstra(si, sj, sd, targets) {
   dist.fill(1e18);
   prev.fill(-1);
-  heap.length = 0;
+  hpN = 0;
   const s0 = nid(si, sj) * 4 + sd;
   dist[s0] = 0;
   hpush(0, s0);
-  while (heap.length) {
+  while (hpN > 0) {
     const [c, s] = hpop();
     if (c > dist[s]) continue;
+    if (targets) {
+      if (targets.delete(s) && targets.size === 0) break;
+    }
     const n = s >> 2,
       d = s & 3,
       i = n % (NB + 1),
@@ -25584,11 +25647,18 @@ function computeRoute() {
       return;
     }
   }
-  const s0 = dijkstra(ps.i, ps.j, ps.d);
   const ends = [
     [Ai, Aj, sg.d],
     [Bi, Bj, (sg.d + 2) & 3]
   ];
+  // 目的地は ends の2交差点×4方向だけ読む。全部の状態が確定したら探索を打ち切れるよう集合で渡す
+  const targets = new Set();
+  for (const [ei, ej] of ends) {
+    if (ei < 0 || ej < 0 || ei > NB || ej > NB) continue;
+    const n = nid(ei, ej);
+    for (let din = 0; din < 4; din++) targets.add(n * 4 + din);
+  }
+  const s0 = dijkstra(ps.i, ps.j, ps.d, targets);
   let best = 1e18,
     bs = -1,
     bOut = 0;
