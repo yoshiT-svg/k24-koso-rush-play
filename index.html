@@ -944,9 +944,6 @@ th {
   justify-content: center;
   gap: 10px;
 }
-#loading .lg2 {
-  font-size: 40px;
-}
 #loading .ld {
   font-size: 13px;
   color: #9fb3c8;
@@ -1114,38 +1111,120 @@ th {
   width: 100%;
   height: 100%;
 }
-#loading .lg2,
-#loading .ld,
-#loading .lbar {
+/* 起動画面（v86）：題字が立ち上がり、赤と青のパトライトが街を照らす。街を作る間は画面の処理が止まるので、
+   止まっても動き続ける transform と opacity だけで動かす */
+#loading {
+  overflow: hidden;
+  justify-content: space-between;
+  padding: max(9vh, env(safe-area-inset-top)) 20px max(7vh, calc(env(safe-area-inset-bottom) + 18px));
+  transition: opacity 0.42s ease;
+}
+#loading.out {
+  opacity: 0;
+  pointer-events: none;
+}
+#loading .lttl,
+#loading .lft {
   position: relative;
-  z-index: 1;
+  z-index: 2;
+  text-align: center;
+}
+#loading .lk {
+  width: 54px;
+  height: 4px;
+  margin: 0 auto 14px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #ff2a2a 50%, #2f7bff 50%);
+  animation: lin 0.6s 0.05s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+#loading .lg1 {
+  font: 900 clamp(34px, 9vmin, 64px) / 1.1 "Noto Sans JP", "Hiragino Sans", sans-serif;
+  letter-spacing: 0.1em;
+  text-indent: 0.1em;
+  color: #fff;
+  text-shadow: 0 2px 26px rgba(0, 0, 0, 0.75);
+  animation: lin 0.7s 0.12s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 #loading .lg2 {
-  text-shadow:
-    3px 3px 0 #b3001b,
-    0 0 30px rgba(255, 180, 60, 0.5);
+  margin-top: 8px;
+  font-size: clamp(15px, 3.9vmin, 26px);
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  text-shadow: 0 0 18px rgba(255, 180, 60, 0.55);
+  animation: lin 0.7s 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+html[lang="en"] #loading .lg1 {
+  letter-spacing: 0.05em;
+  text-indent: 0.05em;
+}
+@keyframes lin {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+#loading .lsr,
+#loading .lsb,
+#loading .lvg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+#loading .lsr {
+  background: radial-gradient(60% 80% at 8% 92%, rgba(255, 30, 30, 0.62), transparent 70%);
+  animation: lsir 1.1s linear infinite;
+}
+#loading .lsb {
+  background: radial-gradient(60% 80% at 92% 92%, rgba(40, 110, 255, 0.6), transparent 70%);
+  animation: lsir 1.1s linear infinite -0.55s;
+}
+#loading .lvg {
+  background: linear-gradient(180deg, rgba(3, 5, 14, 0.62), rgba(3, 5, 14, 0.1) 46%, rgba(3, 5, 14, 0.78));
+}
+@keyframes lsir {
+  0%,
+  100% {
+    opacity: 0.08;
+  }
+  22% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.08;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #loading .lsr,
+  #loading .lsb {
+    animation: none;
+    opacity: 0.35;
+  }
+}
+#loading .ld {
+  margin-top: 10px;
+  text-shadow: 0 1px 6px #000;
 }
 .lbar {
-  width: 180px;
-  height: 3px;
+  width: min(300px, 62vw);
+  height: 4px;
+  margin: 0 auto;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.18);
   overflow: hidden;
 }
 .lbar i {
   display: block;
   height: 100%;
-  width: 40%;
-  background: linear-gradient(90deg, transparent, #ffd400, transparent);
-  animation: lb 1.1s linear infinite;
-}
-@keyframes lb {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(260%);
-  }
+  border-radius: 2px;
+  background: linear-gradient(90deg, #ffb300, #ffe45c);
+  transform: scaleX(0.04);
+  transform-origin: 0 50%;
+  transition: transform 0.35s ease-out;
 }
 .lstar circle {
   animation: tw 2.6s ease-in-out infinite;
@@ -4369,10 +4448,10 @@ html[lang="en"] .np .rec dl {
   <circle cx="20" cy="0" r="6" fill="#0a0a0a"/><circle cx="20" cy="0" r="3" fill="#b0b8c4"/>
   <path d="M-8 -22 L-2 -22 L-2 -15 L-14 -15Z M2 -22 L13 -22 L18 -15 L2 -15Z" fill="#5e7c9e" opacity=".85"/>
 </g>
-</svg><div class="lg2">TOKYO KOSO RUSH</div><div class="ld">警視庁24時 — 東京の街を生成中…</div><div class="lbar"><i></i></div></div>
+</svg><i class="lsr"></i><i class="lsb"></i><i class="lvg"></i><div class="lttl"><div class="lk"></div><div class="lg1">警視庁24時</div><div class="lg2">TOKYO KOSO RUSH</div></div><div class="lft"><div class="lbar"><i id="lprog"></i></div><div class="ld">東京の街を組み立て中…</div></div></div>
 <script>
 // 英語を選んでいる時は、ゲーム本体の読み込みを待つ間の文も英語に（本体の辞書はまだ使えない）
-try{if(localStorage.getItem('k24_lang')==='"en"'){document.documentElement.lang='en';document.querySelector('#loading .ld').textContent='MPD 24 HOURS — building the streets of Tokyo…'}}catch(e){}
+try{if(localStorage.getItem('k24_lang')==='"en"'){document.documentElement.lang='en';document.querySelector('#loading .lg1').textContent='MPD 24 HOURS';document.querySelector('#loading .ld').textContent='Building the streets of Tokyo…'}}catch(e){}
 </script>
 <div id="errBox" hidden><div class="em"></div><button id="errCopy">コピー</button><button class="x" id="errX" aria-label="閉じる">✕</button></div>
 <script>
@@ -4389,7 +4468,7 @@ try{if(localStorage.getItem('k24_lang')==='"en"'){document.documentElement.lang=
 <script>
 (()=>{
 'use strict';
-const BUILD_ID='ccc21f22e8';window.__BUILD=BUILD_ID;
+const BUILD_ID='3a0668fd0a';window.__BUILD=BUILD_ID;
 // 共通の土台：DOM参照・保存(store)・乱数(RR)・数学ヘルパー
 const $ = id => document.getElementById(id);
 const cv = $('c');
@@ -4488,6 +4567,10 @@ const HAP = {
     crash: [36, 18, 24],
     boom: [60, 26, 48, 20, 30],
     boost: [20, 14, 42],
+    solve: [18, 60, 18, 60, 46],
+    award: [14, 40, 14, 40, 14, 40, 70],
+    alert: [70, 60, 70],
+    down: [90, 50, 160],
     ui: [7]
   },
   gp: {
@@ -4503,19 +4586,38 @@ const HAP = {
     crash: [170, 0.55, 0.7],
     boom: [280, 0.8, 0.95],
     boost: [160, 0.6, 0.5],
+    solve: [220, 0.5, 0.3],
+    award: [320, 0.6, 0.35],
+    alert: [340, 0.6, 0.7],
+    down: [480, 0.8, 1],
     ui: [30, 0.18, 0.04]
   },
-  hi: { boom: 1, hurt: 1, crash: 1, heavy: 1, sniper: 1, boost: 1, cuff: 1, kill: 1 },
+  hi: { boom: 1, hurt: 1, crash: 1, heavy: 1, sniper: 1, boost: 1, cuff: 1, kill: 1, solve: 1, award: 1, alert: 1, down: 1 },
+  // 節目の振動は、ほかの短い振動（発砲など）で途切れないように終わるまで守る（v86）
+  big: { solve: 1, award: 1, alert: 1, down: 1 },
+  until: 0,
+  lastHi: false,
+  stop() {
+    this.until = 0;
+    try {
+      if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(0);
+    } catch (_) {}
+  },
   play(k, sc = 1) {
     if (typeof G !== 'undefined' && (G.haptic === false || !G.started || G.paused)) {
       if (k !== 'ui') return;
     }
     if (typeof G !== 'undefined' && G.haptic === false) return;
     const now = performance.now();
-    const minGap = this.hi[k] ? 35 : 48;
-    if (now - this.last < minGap) return;
+    const hi = !!this.hi[k],
+      big = !!this.big[k],
+      p = this.pat[k];
+    if (now < this.until && !big && k !== 'hurt') return;
+    // 強い振動（被弾・爆発など）は、直前が弱い振動（発砲など）なら待たずに鳴らす
+    if (!big && !(hi && !this.lastHi) && now - this.last < (hi ? 35 : 48)) return;
     this.last = now;
-    const p = this.pat[k];
+    this.lastHi = hi;
+    this.until = big ? now + p.reduce((a, v) => a + v, 0) : 0;
     if (p && typeof navigator !== 'undefined' && navigator.vibrate) {
       try {
         navigator.vibrate(sc === 1 ? p : p.map(v => Math.max(5, Math.round(v * sc))));
@@ -4704,6 +4806,9 @@ $('langBtn').onclick = () => setLang(LANG === 'ja' ? 'en' : 'ja');
 
 // 英語の辞書：ページに直接書いてある文（page/body.html。タイトル画面・設定・くわしい説明・管制画面の見出し）
 i18nAdd({
+  '東京の街を組み立て中…': 'Building the streets of Tokyo…',
+  '街に人を配置中…': 'Filling the city with people…',
+  '出勤準備完了': 'Ready for duty',
   '🔫 拳銃': '🔫 Pistol',
   '非番': 'Off Duty',
   '110番を待機中': 'Waiting for 110 calls',
@@ -4748,7 +4853,6 @@ i18nAdd({
   '✈ F-22（厚木）': '✈ F-22 (Atsugi)',
   '🚀 SLCM（潜水艦）': '🚀 SLCM (submarine)',
   'スキップ ▶▶': 'Skip ▶▶',
-  '警視庁24時 — 東京の街を生成中…': 'MPD 24 HOURS — building the streets of Tokyo…',
   'コピー': 'Copy',
   '📱 横向きにするとより快適に遊べます': '📱 Turn your phone sideways for a better experience',
   '・<b>🎯ミッション／🗺フリー</b>（ホーム画面のいちばん上で選ぶ）：ミッションは1勤務に「本日の指令」3つ（確保◯人・事案◯件解決・市民の被害0で解決・45秒以内に着いて解決・始末書なしで解決・拠点の制圧・表彰状・地区を◯つ取り戻す・小さな事案◯件・カーチェイス・◯連続の確保と制圧・首領の確保などから。数は階級で変わる）と制限時間10分。1つ達成で+500pt、3つで+1000pt。3つ達成すると「連続勤務」（HP半分回復・弾を補充・新しい指令・ボーナスの倍率+0.2）か「この勤務で終える」を選ぶ。時間切れで勤務終了。フリーは指令も時間制限もなし。': '· <b>🎯 Mission / 🗺 Free</b> (choose at the top of the home screen): a Mission shift gives you 3 orders for the day (arrests, incidents resolved, no civilian casualties, arriving and resolving within 45 sec, no reprimands, capturing bases, commendations, reclaiming districts, minor incidents, car chases, arrest/takedown chains, arresting a boss and so on; the numbers depend on your rank) and a 10-minute limit. +500pt per order, +1000pt for all 3. After all 3, choose to keep going (half HP back, ammo refilled, new orders, bonus multiplier +0.2) or end the shift. The shift ends when time runs out. Free mode has no orders and no limit.',
@@ -5548,7 +5652,7 @@ i18nAdd({
   '<div class="dim">標的にできる抗争はない（110番の🚨を待つ）</div>': '<div class="dim">No gang war to target (wait for a 110 🚨)</div>',
   '🚀 トマホーク発射': '🚀 Launch Tomahawk',
   '装填中 {0}秒': 'Loading {0}s',
-  '発射{0}発・10秒ごとに発射できる': '{0} launched · one every 10 sec',
+  '発射{0}回・10秒ごとに発射できる': '{0} {0:salvo|salvos} fired · one every 10 sec',
   '{0}・{1}': '{0}, {1}',
   '🎯 そこには抗争がない（🚨の所を選ぶ）': '🎯 No gang war there (tap a 🚨)',
   '💥 トマホーク着弾　{0}': '💥 Tomahawk impact　{0}',
@@ -5894,6 +5998,7 @@ i18nAdd({
 
 // 英語の辞書：ゲームガイド
 i18nAdd({
+  '1回の発射で3発の斉射。2・3発目は演出で、威力・点数・器物損壊は1発分（敵ヘリには1発だけ）': 'Each launch is a 3-missile salvo. The 2nd and 3rd are for show: damage, points and property damage count as one (only one is fired at enemy helicopters)',
   '遊び方': 'How to Play',
   '武器・回復': 'Weapons & Healing',
   '車両': 'Vehicles',
@@ -9938,6 +10043,7 @@ function dsecCheck() {
   DUTY.allShow = 1; // 表示は次のフレーム（解決のテロップより後に出す）
   addScore(BAL.dsec.all);
   SND.fanfare();
+  HAP.play('award');
 }
 // 全地区奪還のテロップ（sim/cases.js の updateCases() から毎フレーム）
 function dsecShow() {
@@ -12641,6 +12747,7 @@ function killOfficer(src) {
   if (OF.dead) return;
   OF.dead = true;
   OF.deadT = 0;
+  HAP.play('down');
   OF.scope = false;
   player.dead = true;
   player.deadT = 0;
@@ -14876,6 +14983,7 @@ function finishIncident(inc) {
   if (DUTY.sheets === inc.sh0) DUTY.noSheetInc = (DUTY.noSheetInc || 0) + 1; // ミッション：始末書なしで解決
   addScore(cheatPts(T.score, ch));
   DUTY.incDone++;
+  HAP.play('solve');
   for (const v of vehicles) if (v.inc === inc || v.allyCar === inc) v.retire = true;
   const secT = T_`${DIST[di].n}の治安 +${Math.round(DSEC[di] - b0)}%→${Math.round(DSEC[di])}%・周りの地区も回復${ch ? '・チート／ヘリ使用のため半分' : ''}`;
   let msg = T_`✅ ${inc.dist}の${inc.n}を解決！（${secT}）`;
@@ -15051,6 +15159,7 @@ function resetIncidents() {
   dsecInit(); // 地区ごとの治安（平均 BAL.sec0）
   caseReset(); // 小さな事案・カーチェイス
   aegisReset(); // イージス艦（sim/aegis.js）
+  SMOLD.list.length = 0;
   droneReset(); // ドローン基地（sim/drone.js）
   robotReset(); // 湾岸ガーディアンを立像に戻す（sim/robot.js）
   raptorReset(); // 国会議事堂の F-22（sim/raptor.js）
@@ -16474,6 +16583,7 @@ function csSolve(c, pts, msg, dr) {
     DUTY.droneCs = (DUTY.droneCs || 0) + 1;
   }
   if (rp) c.rp = true;
+  HAP.play('solve');
   if (c.k === 'chase') DUTY.chaseDone = (DUTY.chaseDone || 0) + 1;
   if (onRainbow(c.x, c.y) || onRainbow(player.x, player.y))
     hlSnap('rainbow', T_`🌈 レインボーブリッジで${CSDEF[c.k].n}を解決`, c.k === 'chase' ? 8 : 6, 0.2); // 名場面（橋の上）
@@ -16878,6 +16988,7 @@ function startMartial(why = '国旗への発砲') {
     showMsg('🚨 また国旗に発砲した…（始末書 +1）。皇居周辺の大抗争を鎮圧せよ', 2.4);
     return;
   }
+  HAP.play('alert');
   hlSnap('martial', fl ? '🚨 厳戒令 — 皇居前の国旗に発砲' : T_`🚨 厳戒令 — ${why}`, 7, 0.3);
   for (const inc of INC) {
     if (inc.done) continue;
@@ -17008,6 +17119,7 @@ function riotTick(inc, dt) {
 }
 function startRiot(inc, mart) {
   inc.riot = true;
+  HAP.play('alert');
   inc.riotT = 0;
   inc.known = true;
   inc.n0 = inc.n;
@@ -19109,6 +19221,7 @@ function evalAward(inc) {
   if (RR() >= p) return null;
   const k = awardKind(inc);
   DUTY.awards.push(AWARDS[k]);
+  HAP.play('award');
   addScore(1000);
   showBanner('🏅 表彰状', AWARDS[k], '#ffd54f', 'gold');
   SND.fanfare();
@@ -21074,7 +21187,131 @@ function flyLaunch(f, e, o) {
 // 発射すると映像（AEGIS.cine）：垂直発射 → 巡航 → 降下して着弾（発射から着弾まで up＋fly ≦ 8.5秒）→ 着弾のあと post 秒 → CIC に戻る。
 // 着弾 aegisImpact()：半径 BAL.aegis.r の敵・敵対した警察官・ボクサーを倒し、敵の車・逃走車を壊す（市民・味方は吹き飛ぶだけ）。
 // 近くの事案は inc.cheat（ヘリのミサイルと同じチート扱い：点数25%・治安回復は半分・表彰なし）。建物も壊れる（sim/bdamage.js）
-const AEGIS = { on: false, cd: 0, n: 0, sel: null, mis: null, cine: false, post: 0, skip: false, trails: [], booster: null, vlsFx: null };
+const AEGIS = { on: false, cd: 0, n: 0, sel: null, mis: null, cine: false, post: 0, skip: false, trails: [], booster: null, vlsFx: null, salvo: null, vlsX: [], deck: [] };
+// 斉射（v86・演出だけ）：1回の発射で3発。1発目が本物で、2・3発目はその道すじを dt 秒遅れて横に離れて追い、目標のまわりに落ちる。
+// 威力・点数・器物損壊・間隔は1発分のまま（倒す・壊すのは aegisImpact だけ）。敵ヘリが目標の時は1発
+const IMP_T = 0.75; // 着弾のスローの長さ（実時間の秒）
+const SALVO = [
+  { dt: 0.34, fly: 44, side: 82, back: 26 },
+  { dt: 0.68, fly: -44, side: -74, back: -34 }
+];
+// 着弾の残煙（v86）：大きな爆発の場所に、しばらく立ちのぼる煙。トマホーク・SLCM・JDAM で共通。描くのは render3d/lights_fx.js の smolder3D
+const SMOLD = { list: [], life: 55 };
+function smolderAdd(x, y, k = 1) {
+  SMOLD.list.push({ x, y, k, t: G.time, sd: RR() * 10 });
+  if (SMOLD.list.length > 6) SMOLD.list.shift();
+}
+function aegisCellXY(n) {
+  const S = AEGIS_SHIP,
+    ci = n % 24,
+    ox = -15 + (ci % 6) * 6,
+    oz = -9 + ((ci / 6) | 0) * 6,
+    c = Math.cos(S.a),
+    s = Math.sin(S.a);
+  return { x: S.vls.x + c * ox - s * oz, y: S.vls.y + s * ox + c * oz, ox, oz, cell: ci + 1 };
+}
+function salvoStart(m) {
+  AEGIS.salvo = {
+    t: 0,
+    end: -1,
+    hist: [],
+    items: SALVO.map((d, k) => ({ d, c: aegisCellXY(AEGIS.n * 3 + k + 1), on: false, hit: false, trails: [], trailT: 0, m: null })),
+    a: m.a
+  };
+}
+// 甲板の煙：発射した口から広がって甲板を這い、舷側からこぼれて薄れる（描くのは aegis3d.js の drawDeckSmoke3D）
+function deckSmoke(x, y, k) {
+  AEGIS.deck.push({ x, y, k, t: G.time, sd: RR() * 10 });
+  if (AEGIS.deck.length > 4) AEGIS.deck.shift();
+}
+function salvoStep(dt) {
+  const S = AEGIS.salvo;
+  if (!S) return;
+  const m = AEGIS.mis,
+    skip = AEGIS.skip;
+  S.t += dt;
+  if (m) {
+    S.hist.push({ t: S.t, x: m.x, y: m.y, h: m.h, a: m.a, pit: m.pit, roll: m.roll, staged: m.staged, wing: m.wing, intake: m.intake, vaporK: m.vaporK, diving: m.diving, u: m.t / m.T, up: m.up || BAL.aegis.up, ft: m.t });
+    while (S.hist.length > 2 && S.hist[1].t < S.t - 1) S.hist.shift();
+  } else if (S.end < 0) S.end = S.t;
+  // 遅れ：発射は dt 秒おき → 巡航では詰めて編隊で飛ぶ（映像に3発とも入る）→ 着弾の前にまた開いて、続けて落ちる
+  const ss = v => v * v * (3 - 2 * v),
+    tk = m ? ss(clamp((m.t - (m.up || BAL.aegis.up) * 0.7) / 1.2, 0, 1)) * (1 - ss(clamp((m.t / m.T - 0.74) / 0.26, 0, 1))) : 0;
+  let live = 0;
+  for (const q of S.items) {
+    if (q.hit) continue;
+    const at = S.t - q.d.dt * (1 - 0.86 * tk);
+    if (S.end >= 0 && (skip || at >= S.end)) {
+      q.hit = true;
+      if (q.on || skip) salvoHit(q);
+      q.m = null;
+      continue;
+    }
+    live++;
+    if (at < 0) continue;
+    if (!q.on) {
+      q.on = true;
+      AEGIS.vlsX.push({ x: q.c.x, y: q.c.y, ox: q.c.ox, oz: q.c.oz, t: G.time, smT: 0, cell: q.c.cell });
+      deckSmoke(q.c.x, q.c.y, 0.9);
+      SND.boomS(player.x, player.y, 0.5);
+      HAP.play('heavy', 0.9);
+      G.shake = Math.max(G.shake, 8);
+      G.flash = Math.max(G.flash, 0.16);
+      emit('fire', q.c.x, q.c.y, 14, { sp: 60, life: 0.6, size: 8, h: AEGIS_SHIP.vls.h, vh: 46, jit: 5 });
+      emit('tsmoke', q.c.x, q.c.y, 10, { sp: 50, life: 2.8, size: 10, color: '#e8e6e2', h: AEGIS_SHIP.vls.h, vh: 24, g: -3, jit: 9 });
+    }
+    // 1発目の道すじの at 秒の所（前後の記録の間）
+    const H = S.hist;
+    let i = H.length - 1;
+    while (i > 0 && H[i].t > at) i--;
+    const A = H[i],
+      B = H[Math.min(i + 1, H.length - 1)];
+    if (!A) continue;
+    const f = B.t > A.t ? clamp((at - A.t) / (B.t - A.t), 0, 1) : 0,
+      L = (a, b) => a + (b - a) * f,
+      k = clamp((L(A.ft, B.ft) - A.up * 0.8) / 1.1, 0, 1),
+      kk = k * k * (3 - 2 * k), // 発射口の位置 → 編隊
+      e = clamp((L(A.u, B.u) - 0.72) / 0.28, 0, 1), // 編隊 → 着弾の散らばり
+      sd = lerp(q.d.fly, q.d.side, e) * kk,
+      bk = q.d.back * e * kk,
+      a = A.a,
+      ca = Math.cos(a),
+      sa = Math.sin(a),
+      c0 = aegisCellXY(AEGIS.lead || 0);
+    const o = q.m || (q.m = {});
+    o.x = L(A.x, B.x) + (q.c.x - c0.x) * (1 - kk) - sa * sd - ca * bk;
+    o.y = L(A.y, B.y) + (q.c.y - c0.y) * (1 - kk) + ca * sd - sa * bk;
+    o.h = L(A.h, B.h);
+    Object.assign(o, { a, pit: A.pit, roll: A.roll, staged: A.staged, wing: A.wing, intake: A.intake, vaporK: A.vaporK, diving: A.diving });
+    aegisPushTrail(o, dt, q);
+  }
+  if (!live) AEGIS.salvo = null;
+}
+// 2・3発目の着弾：見た目と音だけ
+function salvoHit(q) {
+  const I = AEGIS.impact;
+  let x, y;
+  if (q.m && q.m.h < 200) [x, y] = [q.m.x, q.m.y];
+  else if (I) {
+    const c = Math.cos(I.a),
+      s = Math.sin(I.a);
+    x = I.x - s * q.d.side - c * q.d.back;
+    y = I.y + c * q.d.side - s * q.d.back;
+  } else return;
+  [x, y] = flyOpen(x, y);
+  G.shake = Math.max(G.shake, 15);
+  G.flash = Math.max(G.flash, 0.2);
+  HAP.play('boom', 0.8);
+  SND.boomS(player.x, player.y, 0.9);
+  emit('fire', x, y, 20, { sp: 230, life: 0.9, size: 14, jit: 26 });
+  emit('ember', x, y, 26, { sp: 210, life: 2.0, size: 1.8, h: 18 });
+  emit('tsmoke', x, y, 18, { sp: 90, life: 3.6, size: 20, color: '#534d48', h: 18, vh: 36, g: -7, jit: 32 });
+  emit('debris', x, y, 16, { sp: 230, life: 1.6, size: 2.6, color: '#3b3b3b', h: 6 });
+  booms.push({ x, y, t: G.time, k: 1.1 });
+  if (booms.length > 8) booms.shift();
+  scorch.push({ x, y, r: 58, t: G.time, a: RR() * 3 });
+  if (scorch.length > 30) scorch.shift();
+}
 function aegisRankOK() {
   if (ARMOR[G.armor].cheat) return true;
   return curRank() >= RANKS.findIndex(r => r[0] === BAL.aegis.rank);
@@ -21091,6 +21328,9 @@ function aegisReset() {
   AEGIS.trails.length = 0;
   AEGIS.booster = null;
   AEGIS.vlsFx = null;
+  AEGIS.salvo = null;
+  AEGIS.vlsX.length = AEGIS.deck.length = 0;
+  G.impT = 0;
   SND.tomaStop();
   aegisUI();
 }
@@ -21137,6 +21377,9 @@ function aegisLeave() {
   AEGIS.trails.length = 0;
   AEGIS.booster = null;
   AEGIS.vlsFx = null;
+  AEGIS.salvo = null;
+  AEGIS.vlsX.length = AEGIS.deck.length = 0;
+  G.impT = 0;
   const S = AEGIS_SHIP;
   if (S) {
     player.x = S.gx;
@@ -21218,15 +21461,8 @@ function aegisFire() {
   }
   AEGIS.sel = inc;
   // 6×4の24セルから発射順にVLSセルを選択（実艦のMk.41 VLSセル位置）
-  const ci = AEGIS.n % 24,
-    col = ci % 6,
-    row = (ci / 6) | 0,
-    ox = -15 + col * 6,
-    oz = -9 + row * 6,
-    caS = Math.cos(S.a),
-    saS = Math.sin(S.a),
-    sx = S.vls.x + caS * ox - saS * oz,
-    sy = S.vls.y + saS * ox + caS * oz;
+  AEGIS.lead = AEGIS.n * 3; // 1回で3つの口を使う（斉射）
+  const { x: sx, y: sy, ox, oz, cell } = aegisCellXY(AEGIS.lead);
   const t = aegisAim(inc, null),
     d = hyp(t.x - sx, t.y - sy);
   AEGIS.mis = {
@@ -21251,8 +21487,12 @@ function aegisFire() {
     vaporK: 0,
     trT: 0,
     trailT: 0,
-    cell: ci + 1
+    cell
   };
+  AEGIS.salvo = null;
+  AEGIS.vlsX.length = 0;
+  if (!inc.heli) salvoStart(AEGIS.mis);
+  deckSmoke(sx, sy, 1);
   AEGIS.cd = A.cd;
   AEGIS.n++;
   AEGIS.cine = true;
@@ -21261,7 +21501,7 @@ function aegisFire() {
   AEGIS.impact = null;
   AEGIS.trails.length = 0;
   AEGIS.booster = null;
-  AEGIS.vlsFx = { x: sx, y: sy, ox, oz, t: G.time, smT: 0, cell: ci + 1 };
+  AEGIS.vlsFx = { x: sx, y: sy, ox, oz, t: G.time, smT: 0, cell };
   AEGIS.post = 0;
   AEGIS.skip = false;
   DUTY.tomahawk = (DUTY.tomahawk || 0) + 1;
@@ -21400,6 +21640,7 @@ function updateAegis(dt) {
       AEGIS.mis = null;
       AEGIS.post = BAL.aegis.post;
       AEGIS.impact = { x: m.tx, y: m.ty, a: m.a, t: G.time };
+      if (!AEGIS.skip) G.impT = IMP_T; // 着弾の瞬間はスロー（main.js の frame）
     }
   } else if (AEGIS.cine) {
     AEGIS.post -= dt;
@@ -21410,6 +21651,7 @@ function updateAegis(dt) {
       aegisUI();
     }
   }
+  salvoStep(dt);
   if (AEGIS.on) {
     aegisHold();
     if (!AEGIS.cine) aegisDrawMap();
@@ -21446,6 +21688,7 @@ function aegisImpact(m) {
   if (booms.length > 8) booms.shift();
   scorch.push({ x, y, r: 90, t: G.time, a: RR() * 3 });
   if (scorch.length > 30) scorch.shift();
+  smolderAdd(x, y, 1);
   // 近くの事案：チート扱い・使った武器
   for (const inc of INC)
     if (!inc.done && hyp(inc.x - x, inc.y - y) < R + 260) {
@@ -21535,7 +21778,7 @@ function aegisInfo() {
     ft = rdy ? T_('🚀 トマホーク発射') : T_`装填中 ${AEGIS.cd.toFixed(1)}秒`;
   if (f.dataset.t !== ft) f.innerHTML = f.dataset.t = ft;
   f.disabled = !rdy || !AEGIS.sel;
-  const it = T_`発射${AEGIS.n}発・10秒ごとに発射できる`;
+  const it = T_`発射${AEGIS.n}回・10秒ごとに発射できる`;
   if (inf.dataset.t !== it) inf.textContent = inf.dataset.t = it;
   ctrlWarnSet('aeWarn'); // 暴動の警告（sim/ctrl.js）
   // 抗争が増えた・減ったら一覧を作り直す
@@ -21676,25 +21919,30 @@ function aegisStageSep(m) {
   emit('spark', bx, by, 12, { sp: 95, life: 0.4, size: 1.3, h: bh });
   emit('tsmoke', bx, by, 12, { sp: 24, life: 1.8, size: 7.5, color: '#eceae4', h: bh, vh: 4, g: -1 });
 }
-function aegisPushTrail(m, dt) {
-  m.trailT = (m.trailT || 0) - dt;
-  if (m.trailT > 0) return;
-  m.trailT = 0.022;
+function aegisPushTrail(m, dt, q = null) {
+  const T = q || m,
+    tr = q ? q.trails : AEGIS.trails; // q：斉射の2・3発目
+  T.trailT = (T.trailT || 0) - dt;
+  if (T.trailT > 0) return;
+  T.trailT = q ? 0.034 : 0.022;
   const cp = Math.cos(m.pit),
     sp = Math.sin(m.pit),
     ca = Math.cos(m.a),
     sa = Math.sin(m.a),
     back = m.staged ? 8.5 : 13.5;
-  AEGIS.trails.push({
+  tr.push({
     x: m.x - ca * cp * back,
     h: m.h - sp * back,
     y: m.y - sa * cp * back,
     t: G.time,
     boost: !m.staged
   });
-  if (AEGIS.trails.length > 96) AEGIS.trails.shift();
+  if (tr.length > 96) tr.shift();
 }
 function aegisFxStep(dt) {
+  while (AEGIS.deck.length && G.time - AEGIS.deck[0].t > 11) AEGIS.deck.shift();
+  while (SMOLD.list.length && G.time - SMOLD.list[0].t > SMOLD.life) SMOLD.list.shift();
+  while (AEGIS.vlsX.length && G.time - AEGIS.vlsX[0].t > 6.5) AEGIS.vlsX.shift();
   const vf = AEGIS.vlsFx;
   if (vf) {
     const age = G.time - vf.t;
@@ -23843,6 +24091,7 @@ function raptorJdam(f, x, y, quiet) {
   booms.push({ x, y, t: G.time, k: 2.6 });
   if (booms.length > 8) booms.shift();
   scorch.push({ x, y, r: 96, t: G.time, a: RR() * 3 });
+  smolderAdd(x, y, 1.05);
   if (scorch.length > 30) scorch.shift();
   RAPTOR.blast = { x, y, a: f.a, t: G.time };
   raptorMark(x, y, R, 'jdam');
@@ -24986,6 +25235,7 @@ function subImpact(m) {
   booms.push({ x, y, t: G.time, k: 2.4 });
   if (booms.length > 8) booms.shift();
   scorch.push({ x, y, r: 90, t: G.time, a: RR() * 3 });
+  smolderAdd(x, y, 1);
   if (scorch.length > 30) scorch.shift();
   for (const inc of INC)
     if (!inc.done && hyp(inc.x - x, inc.y - y) < R + 260) {
@@ -25745,6 +25995,7 @@ function invStart() {
   if (!f || I.on) return false;
   I.pendT = -1;
   I.on = true;
+  HAP.play('alert');
   I.ph = 'h1';
   I.n++;
   I.gauge = 100;
@@ -38095,8 +38346,13 @@ G.view = store.get('view', has3D ? 'chase' : '2d');
 if (!has3D || !['fps', 'chase', 'high', '2d'].includes(G.view) || (G.view === '2d' && !store.get('dev2d', false))) G.view = has3D ? 'chase' : '2d';
 G.vehView = G.view; // 車両に乗っている時の視点（一人称から乗った時に戻す先）
 let DPR3 = 1;
+const RS_K = [0.72, 0.85, 1, 1.15, 1.3];
 function resize3() {
-  DPR3 = Math.min(G.q === 'high' ? 2 : G.q === 'std' ? 1.5 : 1.1, window.devicePixelRatio || 1);
+  // 画質ごとの上限に、自動調整の倍率（G.rs：0〜4、2＝等倍。ui/menu.js の autoQ）を掛ける。端末の解像度より細かくはしない
+  const cap = G.q === 'high' ? 2 : G.q === 'std' ? 1.5 : 1.1,
+    dp = window.devicePixelRatio || 1,
+    k = RS_K[G.rs == null ? 2 : G.rs];
+  DPR3 = k <= 1 ? Math.min(cap, dp) * k : Math.min(cap * k, dp);
   gcv.width = Math.round(W * DPR3);
   gcv.height = Math.round(H * DPR3);
   gcv.style.width = W + 'px';
@@ -38842,21 +39098,34 @@ uniform vec3 uSunDir;uniform vec3 uSunCol;uniform vec3 uFog;uniform vec3 uTint;u
 uniform float uPass;uniform float uRain;uniform float uWet;uniform float uCloud;uniform vec4 uPL[6];uniform vec3 uPLC[6];uniform vec3 uSpP;uniform vec3 uSpD;uniform float uSpI;uniform float uNL;
 ${GLSL_COMMON}
 float unpackD(vec4 c){return dot(c,vec4(1.0/16777216.0,1.0/65536.0,1.0/256.0,1.0));}
+float shT(vec2 k,float z){return step(z,unpackD(texture2D(uShadow,(k+0.5)*uShTx)));}
+// 影の縁（v86）：画面の座標で乱数を回す方式は、動くとざらざらと縁がちらつく。影の地図のマス目に合わせた重みつきの平均にして、止まって見えるようにした。
+// 角と中心がすべて同じ（全部影・全部日なた）なら、そこで終わる
 float shadowF(vec3 n){if(uShOn<0.5)return 1.0;vec3 p=vL.xyz/vL.w*0.5+0.5;if(p.x<0.0||p.x>1.0||p.y<0.0||p.y>1.0||p.z>1.0)return 1.0;
- float ndl=clamp(dot(n,uSunDir),0.0,1.0);float b=0.0009+0.0024*(1.0-ndl);float z=p.z-b;
- float ang=hash(gl_FragCoord.xy)*6.2831853;float ca=cos(ang),sa=sin(ang);mat2 rot=mat2(ca,-sa,sa,ca);
- float r1=uShTx*(uShOn>1.5?1.15:0.95);
- float s=step(z,unpackD(texture2D(uShadow,p.xy)));
- s+=step(z,unpackD(texture2D(uShadow,p.xy+rot*vec2(0.86,0.32)*r1)));
- s+=step(z,unpackD(texture2D(uShadow,p.xy+rot*vec2(-0.34,0.88)*r1)));
- s+=step(z,unpackD(texture2D(uShadow,p.xy+rot*vec2(-0.84,-0.36)*r1)));
- s+=step(z,unpackD(texture2D(uShadow,p.xy+rot*vec2(0.36,-0.84)*r1)));
- if(uShOn>1.5){float r2=uShTx*1.85;
-  s+=step(z,unpackD(texture2D(uShadow,p.xy+rot*vec2(0.56,0.82)*r2)));
-  s+=step(z,unpackD(texture2D(uShadow,p.xy+rot*vec2(-0.82,0.56)*r2)));
-  s+=step(z,unpackD(texture2D(uShadow,p.xy+rot*vec2(-0.56,-0.82)*r2)));
-  s+=step(z,unpackD(texture2D(uShadow,p.xy+rot*vec2(0.82,-0.56)*r2)));
-  s*=0.1111111;}else{s*=0.2;}
+ float ndl=clamp(dot(n,uSunDir),0.0,1.0);float b=0.0009+0.0024*(1.0-ndl);float z=p.z-b;float s;
+ if(uShOn>1.5){
+  vec2 q=p.xy/uShTx-0.5;vec2 i=floor(q);vec2 f=q-i;vec2 g=1.0-f;
+  float a0=shT(i+vec2(-1.0,-1.0),z),a3=shT(i+vec2(2.0,-1.0),z),d0=shT(i+vec2(-1.0,2.0),z),d3=shT(i+vec2(2.0,2.0),z);
+  float b1=shT(i,z),c2=shT(i+vec2(1.0,1.0),z);
+  s=a0+a3+d0+d3+b1+c2;
+  if(s<0.5)s=0.0;else if(s>5.5)s=1.0;
+  else{
+   float a1=shT(i+vec2(0.0,-1.0),z),a2=shT(i+vec2(1.0,-1.0),z);
+   float b0=shT(i+vec2(-1.0,0.0),z),b2=shT(i+vec2(1.0,0.0),z),b3=shT(i+vec2(2.0,0.0),z);
+   float c0=shT(i+vec2(-1.0,1.0),z),c1=shT(i+vec2(0.0,1.0),z),c3=shT(i+vec2(2.0,1.0),z);
+   float d1=shT(i+vec2(0.0,2.0),z),d2=shT(i+vec2(1.0,2.0),z);
+   s=((a0*g.x+a1+a2+a3*f.x)*g.y+(b0*g.x+b1+b2+b3*f.x)+(c0*g.x+c1+c2+c3*f.x)+(d0*g.x+d1+d2+d3*f.x)*f.y)*0.1111111;
+  }
+ }else{
+  vec2 q=p.xy/uShTx-1.0;vec2 i=floor(q);vec2 f=q-i;vec2 g=1.0-f;
+  float a0=shT(i,z),a2=shT(i+vec2(2.0,0.0),z),c0=shT(i+vec2(0.0,2.0),z),c2=shT(i+vec2(2.0,2.0),z),b1=shT(i+vec2(1.0,1.0),z);
+  s=a0+a2+c0+c2+b1;
+  if(s<0.5)s=0.0;else if(s>4.5)s=1.0;
+  else{
+   float a1=shT(i+vec2(1.0,0.0),z),b0=shT(i+vec2(0.0,1.0),z),b2=shT(i+vec2(2.0,1.0),z),c1=shT(i+vec2(1.0,2.0),z);
+   s=((a0*g.x+a1+a2*f.x)*g.y+(b0*g.x+b1+b2*f.x)+(c0*g.x+c1+c2*f.x)*f.y)*0.25;
+  }
+ }
  float edge=min(min(p.x,1.0-p.x),min(p.y,1.0-p.y));
  return mix(1.0,s,smoothstep(0.0,0.07,edge));}
 void main(){vec3 n=normalize(cross(dFdx(vR),dFdy(vR)));vec3 V=normalize(-vR);if(dot(n,V)<0.0)n=-n;if(vN.w>0.5){vec3 sn=normalize(vN.xyz);if(dot(sn,n)<0.0)sn=-sn;n=sn;}vec3 c=vC.rgb;float f=vF;float glow=0.0;
@@ -38975,7 +39244,8 @@ void main(){vec3 n=normalize(cross(dFdx(vR),dFdy(vR)));vec3 V=normalize(-vR);if(
  else if(f<5.5){r=normalize(r+(vec3(noise(vW.zy*2.6),noise(vW.xz*3.1),noise(vW.xy*2.8))-0.5)*0.09);vec3 env=skyCol(r);if(r.y<0.0)env=mix(env,vec3(0.10,0.10,0.11),min(1.0,-r.y*4.0));float fr=0.05+0.95*fres;float spec=pow(max(dot(r,uSunDir),0.0),110.0)*uSun*sh*3.5;if(uSpI>0.0)spec+=pow(max(dot(r,sl),0.0),40.0)*length(dl)*0.6;
   vec3 hv=normalize(uSunDir+V);float ndh=max(dot(n,hv),0.0);float coat=(pow(ndh,30.0)*0.34+pow(ndh,150.0)*1.15)*uSun*sh;
   float horB=exp(-abs(r.y-0.03)*15.0)*(0.24+uWet*0.22);
-  col=lit*(1.0-fr*0.35)+env*(0.10+fr*0.6)*(1.0-0.55*uNight)+spec*uSunCol+env*uWet*fr*0.25+coat*uSunCol+horB*mix(vec3(0.88,0.92,0.98),vec3(0.48,0.68,1.0),uNight);float flk=step(0.9965,hash(vec2(floor(vW.x*13.0)+floor(vW.z*11.0),floor(vW.y*17.0))))*pow(max(dot(r,uSunDir),0.0),20.0)*uSun*sh*2.4*exp(-length(vR)*0.004);col+=flk*uSunCol;glow=min(1.0,spec*0.3);} // メタリックフレーク：太陽反射の角度でのみ瞬く微粒子のキラつき（距離で減衰）
+  col=lit*(1.0-fr*0.35)+env*(0.10+fr*0.6)*(1.0-0.55*uNight)+spec*uSunCol+env*uWet*fr*0.25+coat*uSunCol+horB*mix(vec3(0.88,0.92,0.98),vec3(0.48,0.68,1.0),uNight);float flk=step(0.9965,hash(vec2(floor(vW.x*13.0)+floor(vW.z*11.0),floor(vW.y*17.0))))*pow(max(dot(r,uSunDir),0.0),20.0)*uSun*sh*2.4*exp(-length(vR)*0.004);col+=flk*uSunCol;glow=min(1.0,spec*0.3);}
+    // メタリックフレーク：太陽反射の角度でのみ瞬く微粒子のキラつき（距離で減衰）
  else if(f<6.5){vec3 env=skyCol(r);if(r.y<0.0)env=mix(env,vec3(0.08),min(1.0,-r.y*4.0));float spec=pow(max(dot(r,uSunDir),0.0),160.0)*uSun*sh*4.0;col=c*amb*0.6+env*(0.22+0.7*fres)*(1.0-0.6*uNight)+spec*uSunCol+dl*0.15;glow=min(1.0,spec*0.25);}
  else if(f<7.5){
   // アスファルト舗装：骨材粒状感＋走行車線のタイヤ轍（わだち）陰影
@@ -38997,8 +39267,23 @@ void main(){vec3 n=normalize(cross(dFdx(vR),dFdy(vR)));vec3 V=normalize(-vR);if(
   // STEP 2 水辺：波頭の白波フォーム（岸に依らない汎用の crest）＋太陽のグリッター
   float crest=smoothstep(0.78,0.95,noise(vW.xz*0.11+uTime*vec2(0.11,0.07)));
   col=mix(col,vec3(0.75,0.85,0.92),crest*0.10*(0.4+0.6*uNight));
-  float glit=pow(hash(floor(vW.xz*1.4)+floor(uTime*3.0)),20.0);
-  col+=vec3(0.9,0.95,1.0)*glit*(0.10+0.30*uSun)*max(dot(rr,uSunDir),0.0);
+  // 水面のきらめき（v86）：細かいさざ波の向きで太陽・月の光の道を作り、その中で丸い粒が瞬く。粒が1画素より細かくなる遠くでは、粒を消して光の道だけにする（ちらつき防止）
+  float gNear=exp(-length(vR)*0.0035);
+  vec3 gn=normalize(wn+vec3(noise(vW.xz*0.33+uTime*vec2(0.9,0.5))-0.5,0.0,noise(vW.xz*0.71-uTime*vec2(0.6,1.1)+9.2)-0.5)*(0.12+0.34*gNear));
+  vec3 gr=reflect(-V,gn);
+  float gNt=clamp(uTod-1.0,0.0,1.0);
+  vec3 gL=mix(uSunDir,vec3(-0.5204,0.4626,0.7171),step(0.5,gNt));
+  float gd=max(dot(gr,gL),0.0);
+  vec2 gp=vW.xz*0.62;vec2 gi=floor(gp);float gh=hash(gi);
+  vec2 gc=fract(gp)-0.5-(vec2(hash(gi+3.1),hash(gi+7.7))-0.5)*0.55;
+  float gfw=max(length(dFdx(gp)),length(dFdy(gp)));
+  float gtw=pow(0.5+0.5*sin(uTime*(2.2+4.4*gh)+gh*43.0),8.0);
+  float gdot=(1.0-smoothstep(0.05,0.24,length(gc)))*gtw*(1.0-smoothstep(0.35,1.1,gfw));
+  float gI=(uSun*1.35+gNt*0.42)*(1.0-uRain);
+  vec3 gC=mix(uSunCol,vec3(0.78,0.86,1.0),gNt);
+  float gA=pow(gd,90.0)*0.55+pow(gd,9.0)*gdot*1.7;
+  col+=gC*gA*gI;
+  glow=max(glow,min(1.0,gA*gI*0.45));
   // STEP 2 水辺：対岸夜景の揺らめく縦筋反射（夜のみ・中遠距離で効く）
   float colx=sin(vW.x*0.021)*sin(vW.x*0.047+1.7);
   float streak=pow(max(colx,0.0),3.0)*smoothstep(60.0,240.0,length(vR));
@@ -45624,12 +45909,14 @@ function limbCyl(B, M, cx, cy, cz, rB, rT, hy, c, f = 0, n = 10) {
 
 // hi：近くの人だけ細かく（丸い関節・立体胴体・表情付き顔・ボリューム髪・精密制帽＆制服装備・自然な手足）。遠くは高速モデル、LOD は3図形で頭と肩が立つシルエット
 // 人物は角を丸めた法線で描く（gl_core.js の NSM。v77）
-// 細かいモデル（hi）でも距離 160 以上は顔の細部を描かない距離なので、丸い部品の分割を減らす（ELOD。v80）
+// 細かいモデル（hi）でも遠い側は、丸い部品の分割を減らす（ELOD。v80）
 function human3D(B, p, lod, dc, hi = false) {
   const ns = NSM,
     el = ELOD;
   NSM = 1;
-  ELOD = hi && dc >= 160 ? 0.55 : 1;
+  // v86：高画質は 230 まで、標準は 180 まで満額。その先は 0.75 → 0.55 と段階に減らす
+  const e1 = G.q === 'high' ? 230 : 180;
+  ELOD = !hi || dc < e1 ? 1 : dc < e1 + 50 ? 0.75 : 0.55;
   human3Dm(B, p, lod, dc, hi);
   NSM = ns;
   ELOD = el;
@@ -46241,7 +46528,7 @@ function human3Dm(B, p, lod, dc, hi) {
     tbox(B, U0, 0, 14.1, 0, 0.84, 0.84, 0.72, 0.72, 0.66, hCS(sk, 0.86));
     tbox(B, HD, 0.08, 15.9, 0, 1.08, 1.02, 1.28, 1.2, 1.42, sk);
   }
-  if (dc < 160) {
+  if (dc < (hi && G.q === 'high' ? 210 : 160)) {
     const cl = Math.sin(T * 0.9 + seed * 30) > 0.97 || p.stun > 0 || (down && !getup);
     if (hi) {
       // 顔面曲面に密着するアーモンド型アイ（白目・暗褐色虹彩・微細ハイライト・上まぶた/まつ毛ライン・テーパー眉）
@@ -48022,6 +48309,7 @@ function gl3Restore() {
     if (G.started) showMsg('3D表示に戻った', 2);
   } else if (G.started) showMsg('3D表示に戻せなかった — 2Dで続行（再読み込みで3Dに戻る）', 3.4);
 }
+const HID = []; // 近くの人の距離（使い回し）
 const LC3 = [C('#19e6b4'), C('#ffc400'), C('#ff3b3b')];
 function render3D() {
   ELOD = 1; // 遠くの人物の分割の倍率も同じく毎回戻す（v80）
@@ -48080,10 +48368,22 @@ function render3D() {
   // 近くの人・車だけ細かく描く：画質「標準」「高」で、徒歩か乗車中にゆっくりの時（DETAIL.on）。自分の体・車両は「低」以外いつも
   const hiOK = G.q !== 'low' && !G.noHi, // G.noHi：テスト・比較用
     hiNear = hiOK && (DETAIL.on || player.spec.draw === 'foot'),
-    vHR = G.q === 'high' ? 300 : 220,
-    pHR = G.q === 'high' ? 250 : 190; // STEP 4追加：滑らかな近距離モデルの適用範囲を拡大
+    vHR = G.q === 'high' ? 420 : 280,
+    pHR = G.q === 'high' ? 330 : 230; // 滑らかな近距離モデルの範囲（v86で 300/220・250/190 から拡大。遠い側は ELOD で分割を減らす）
   let nHi = 0,
     nVHi = 0;
+  // 細かく描く人の数の上限を超える時は、近い人から（v86。前は並び順で決まり、目の前の人が粗いことがあった）
+  const hiMax = G.q === 'high' ? 44 : 30;
+  let pHC = pHR;
+  if (hiNear) {
+    HID.length = 0;
+    for (const q of peds) {
+      if (q.gone) continue;
+      const d = vis(q.x, q.y, pHR);
+      if (d >= 0) HID.push(d);
+    }
+    if (HID.length > hiMax) pHC = HID.sort((a, b) => a - b)[hiMax - 1];
+  }
   for (const v of vehicles) {
     const d = vis(v.x, v.y, vR);
     if (d < 0 || (G.started && d < 42)) continue;
@@ -48174,7 +48474,7 @@ function render3D() {
     if (q.gone) continue;
     const d = vis(q.x, q.y, pR);
     if (d < 0) continue;
-    const hi = hiNear && d < pHR && nHi < (G.q === 'high' ? 36 : 26);
+    const hi = hiNear && d < pHR && d <= pHC && nHi < hiMax;
     if (hi) nHi++;
     human3D(DYN, q, d > (G.q === 'high' ? 520 : 380), d, hi);
     if (d < shPR) {
@@ -48294,8 +48594,12 @@ function render3D() {
         k = 0.5 + 0.5 * Math.cos(ph * 12.566);
       const hy = v.ptank ? 31 : v.kind === 'moto' ? 15 : 22;
       bill(ADD, v.x, hy, v.y, 8 + k * 10, [1, 0.08, 0.06, 0.25 + 0.4 * k], 2, R_, U_);
-      if (night || G.tod === 1 || G.weather === 'rain')
+      if (night || G.tod === 1 || G.weather === 'rain') {
+        // 光のにじみ（v86）：空気に広がる赤い光。遠いほど少し大きく
+        const hd = Math.hypot(v.x - cam3.x, v.y - cam3.z);
+        bill(ADD, v.x, hy + 2, v.y, (30 + k * 24) * (1 + hd / 1400), [1, 0.1, 0.07, (0.05 + 0.17 * k) * (night ? 1 : 0.6)], 2, R_, U_);
         fan(ADD, v.x, v.y, 0.6, 70, [1, 0.12, 0.08, 0.1 + 0.18 * k], 2, 12);
+      }
     }
   if (G.tod > 0 || rain) {
     const k = T.n;
@@ -48388,6 +48692,10 @@ function render3D() {
       qz = Math.round(cz / st) * st;
     const LV = lookAt([qx + T.sun[0] * 3000, T.sun[1] * 3000, qz + T.sun[2] * 3000], [qx, 0, qz], [0, 1, 0]);
     LVP = mul4(ortho(-ext, ext, -ext, ext, 100, 6500), LV);
+    // 影の地図のマス目を地面に固定する（v86）：光の向きで見た位置をマスの整数倍にそろえる。動いても影の縁が泳がない
+    const hs2 = shSize / 2;
+    LVP[12] += Math.round(LVP[12] * hs2) / hs2 - LVP[12];
+    LVP[13] += Math.round(LVP[13] * hs2) / hs2 - LVP[13];
     gl.bindFramebuffer(gl.FRAMEBUFFER, shFB);
     gl.viewport(0, 0, shSize, shSize);
     gl.clearColor(1, 1, 1, 1);
@@ -51822,8 +52130,7 @@ function drawVlsFx3D(A, vf, R_, U_) {
     bill(ADD, vf.x, -4.5, vf.y - A.W * 0.8, 34 * k, [1, 0.48, 0.12, 0.35 * k], 2, R_, U_);
   }
 }
-function drawTomaTrails3D() {
-  const tr = AEGIS.trails;
+function drawTomaTrails3D(tr) {
   if (!tr || tr.length < 2) return;
   for (let i = 1; i < tr.length; i++) {
     const a = tr[i - 1],
@@ -51865,6 +52172,28 @@ function drawTomaBlast3D(I, R_, U_) {
     bill(ALP, I.x + Math.cos(ang) * rad, capH + 16, I.y + Math.sin(ang) * rad, 56 + a * 48, [0.24, 0.21, 0.2, smA * 0.8], 4, R_, U_);
   }
 }
+// 甲板を這う発射の煙（v86）。形は時刻だけで決まる（粒は増やさない）
+function drawDeckSmoke3D(A, d, R_, U_) {
+  const ag = G.time - d.t;
+  if (ag < 0 || ag > 11) return;
+  const n = G.q === 'low' ? 8 : 15,
+    ca = Math.cos(A.a),
+    sa = Math.sin(A.a),
+    fade = Math.min(1, ag * 3) * Math.pow(1 - ag / 11, 1.4),
+    sh = G.tod === 2 ? 0.62 : 0.9;
+  for (let i = 0; i < n; i++) {
+    const h1 = hs(d.sd + i * 1.7),
+      h2 = hs(d.sd + i * 2.9 + 4),
+      q = (i / n) * 6.2832 + h1,
+      sp = (1 - Math.exp(-ag * 0.75)) * (26 + 58 * h2) * d.k,
+      u = Math.cos(q) * sp * 1.5 + ag * 4, // 艦の長さの向きへ長く
+      v = Math.sin(q) * sp * 0.8,
+      over = Math.max(0, Math.abs(v) - A.W * 0.5), // 舷側を越えた分は水面へこぼれる
+      s = 13 + ag * (4.2 + 3 * h1),
+      y = Math.max(-1, 13 + ag * 1.8 + h2 * 8 - over * 0.7) + s * 0.35;
+    bill(ALP, d.x + ca * u - sa * v, y, d.y + sa * u + ca * v, s, [sh, sh * 0.985, sh * 0.96, 0.58 * fade * (0.6 + 0.4 * h1)], 4, R_, U_);
+  }
+}
 function drawAegis3D(R_, U_, vis) {
   const A = AEGIS_SHIP;
   if (A && vis(A.x, A.y, 2600) >= 0) {
@@ -51884,10 +52213,21 @@ function drawAegis3D(R_, U_, vis) {
       bill(ADD, A.vls.x - 22, 16, A.vls.y + 14, 4.2, [1, 0.15, 0.1, pu], 2, R_, U_);
     }
     if (AEGIS.vlsFx) drawVlsFx3D(A, AEGIS.vlsFx, R_, U_);
+    for (const v of AEGIS.vlsX) drawVlsFx3D(A, v, R_, U_);
+    for (const d of AEGIS.deck) drawDeckSmoke3D(A, d, R_, U_);
   }
   const I = AEGIS.impact;
   if (I && I.t != null && vis(I.x, I.y, 3200) >= 0) drawTomaBlast3D(I, R_, U_);
-  drawTomaTrails3D();
+  drawTomaTrails3D(AEGIS.trails);
+  if (AEGIS.salvo)
+    for (const q of AEGIS.salvo.items) {
+      drawTomaTrails3D(q.trails);
+      const n = q.m;
+      if (!n || vis(n.x, n.y, 3400) < 0) continue;
+      const Mq = mulM(mulM(yawM(n.a, n.x, n.h, n.y), rotZ(n.pit, 0, 0)), rotX(n.roll || 0, 0, 0));
+      tomahawkModel3D(DYN, Mq, n);
+      tomahawkGlow(Mq, n, R_, U_);
+    }
   if (AEGIS.booster && vis(AEGIS.booster.x, AEGIS.booster.y, 3000) >= 0) drawTomaBooster3D(DYN, AEGIS.booster, R_, U_);
   const m = AEGIS.mis;
   if (!m || vis(m.x, m.y, 3400) < 0) return;
@@ -54992,7 +55332,7 @@ function drawBdmg3D(vis) {
       sd = b.sd * 100;
     if (b.f === 4) {
       // 屋上：焦げた円と黒い穴・がれき
-      ellipseY(ALP, b.x, b.y, r * 1.5, r * 1.3, b.h + 0.25, [0.05, 0.04, 0.035, 0.8], 4, 14);
+      blot(ALP, b.x, b.h + 0.25, b.y, 1, 0, 0, 0, 1, r * 1.7, r * 1.6, 0.92, b, 16);
       boxA(DYN, b.x - r * 0.4, b.h - 0.5, b.y - r * 0.35, b.x + r * 0.4, b.h + 0.3, b.y + r * 0.35, BD_HOLE);
       for (let i = 0; i < 4; i++) {
         const a = bdRnd(sd, i) * 6.2832,
@@ -55016,24 +55356,8 @@ function drawBdmg3D(vis) {
       nz = b.f === 2 ? -1 : b.f === 3 ? 1 : 0,
       tx = nz ? 1 : 0,
       tz = nx ? 1 : 0;
-    // 焦げ跡（2枚の半透明の四角を少しずらして、いびつに）
-    for (let k = 0; k < 2; k++) {
-      const w = r * (1.5 - k * 0.35),
-        hh = r * (1.2 - k * 0.2),
-        ox = (bdRnd(sd, k + 30) - 0.5) * r * 0.6,
-        oy = (bdRnd(sd, k + 31) - 0.5) * r * 0.5 + r * 0.25;
-      bdQuad(
-        ALP,
-        b.x + nx * (0.35 + k * 0.05) + tx * ox,
-        b.h + oy,
-        b.y + nz * (0.35 + k * 0.05) + tz * ox,
-        tx,
-        tz,
-        w,
-        hh,
-        [0.05, 0.04, 0.035, 0.72 - k * 0.12]
-      );
-    }
+    // 焦げ跡：いびつな形で縁がぼける。すすは上へ伸びる（lights_fx.js の blot。v86）
+    blot(ALP, b.x + nx * 0.36, b.h + r * 0.35, b.y + nz * 0.36, tx, tz, 0, 1, 0, r * 1.55, r * 1.5, 0.92, b, 16);
     // 穴（黒い箱）と、まわりの割れたコンクリート
     const hw = r * 0.5,
       hh = r * 0.42,
@@ -55078,18 +55402,6 @@ function drawBdmg3D(vis) {
       boxA(DYN, x - s, 0.8, z - s * 0.8, x + s, 0.8 + s * 0.9, z + s * 0.8, BD_RUB[i % 4]);
     }
   }
-}
-// 壁に貼る四角（中心 (x, y, z)・面に沿った向き (tx, tz)・幅 w・高さ h の半分）
-function bdQuad(B, x, y, z, tx, tz, w, h, c) {
-  const b = gb(B, 4, 6);
-  if (!b) return;
-  const o = b.nv;
-  b.vt(x - tx * w, y - h, z - tz * w, c, 0, 0, 4);
-  b.vt(x + tx * w, y - h, z + tz * w, c, 0, 0, 4);
-  b.vt(x + tx * w, y + h, z + tz * w, c, 0, 0, 4);
-  b.vt(x - tx * w, y + h, z - tz * w, c, 0, 0, 4);
-  b.q(o, o + 1, o + 2, o + 3);
-  b.q(o + 3, o + 2, o + 1, o); // 裏からも
 }
 
 // 3D：靖国神社（九段）。東の通りに面した鋼の大鳥居、石畳の参道と灯籠、青銅の第二鳥居、拝殿（銅板の緑の屋根・白い幕）
@@ -55422,16 +55734,96 @@ function bird(B, x, y, z, a, fl, c) {
   b.t(o, o + 2, o + 4);
   b.t(o, o + 3, o + 5);
 }
+// いびつな焦げ跡（地面・屋上・壁で共通。v86）：外へ向かって薄れる3つの輪。輪の形は場所ごとに決まり（s.bl に覚える）、毎フレーム変わらない
+// 面は (ax, az) と (bx, by, bz) の2方向。a＝濃さ
+const BLOT_C = [
+  [0.075, 0.07, 0.065, 0],
+  [0.03, 0.028, 0.026, 0],
+  [0.035, 0.032, 0.03, 0],
+  [0.05, 0.045, 0.04, 0]
+];
+function blot(B, x, y, z, ax, az, bx, by, bz, rw, rh, a, s, n) {
+  if (!s.bl || s.bl.length !== n * 5) {
+    const sd = fr1(Math.sin(s.x * 0.137 + s.y * 0.071) * 437.5) * 100,
+      g = (s.bl = new Float32Array(n * 5));
+    for (let k = 0; k < n; k++) {
+      const q = (k / n) * 6.2832,
+        w = 0.13 * Math.sin(q * 2 + sd) + 0.1 * Math.sin(q * 3 + sd * 1.7) + 0.06 * Math.sin(q * 7 + sd * 2.3),
+        ray = hs(sd + k * 3.71); // 所々に外へ伸びるすす
+      g[k * 5] = Math.cos(q);
+      g[k * 5 + 1] = Math.sin(q);
+      g[k * 5 + 2] = 0.36 * (1 + w * 0.7);
+      g[k * 5 + 3] = 0.66 * (1 + w * 1.1) + (ray > 0.7 ? 0.09 : 0);
+      g[k * 5 + 4] = 1 + w * 1.3 + (ray > 0.7 ? 0.3 : ray < 0.3 ? -0.1 : 0);
+    }
+  }
+  const b = gb(B, 1 + n * 3, n * 15);
+  if (!b) return;
+  const g = s.bl,
+    C4 = BLOT_C;
+  C4[0][3] = a * 0.8;
+  C4[1][3] = a * 0.86;
+  C4[2][3] = a * 0.46;
+  C4[3][3] = 0;
+  const o = b.vt(x, y, z, C4[0], 0, 0, 4);
+  for (let r = 0; r < 3; r++)
+    for (let k = 0; k < n; k++) {
+      const m = g[k * 5 + 2 + r],
+        u = g[k * 5] * m * rw,
+        v = g[k * 5 + 1] * m * rh;
+      b.vt(x + ax * u + bx * v, y + by * v, z + az * u + bz * v, C4[r + 1], 0, 0, 4);
+    }
+  for (let k = 0; k < n; k++) {
+    const k1 = (k + 1) % n;
+    b.t(o, o + 1 + k, o + 1 + k1);
+    for (let r = 0; r < 2; r++) {
+      const p = o + 1 + r * n;
+      b.q(p + k, p + n + k, p + n + k1, p + k1);
+    }
+  }
+}
+// 着弾の残煙（v86）：黒い煙の柱が55秒かけて薄れる。はじめの14秒は根元に火
+function smolder3D(R_, U_, vis) {
+  for (const s of SMOLD.list) {
+    if (vis(s.x, s.y, 2600) < 0) continue;
+    const ag = G.time - s.t,
+      u0 = ag / SMOLD.life;
+    if (ag < 0 || u0 >= 1) continue;
+    const env = Math.min(1, ag / 2.2) * (1 - Math.pow(u0, 1.8)),
+      n = G.q === 'low' ? 9 : 20;
+    for (let i = 0; i < n; i++) {
+      const u = fr1(ag * 0.075 + i / n),
+        h1 = hs(s.sd + i * 3.1),
+        y = 6 + u * 200 * s.k,
+        dr = u * u * 78,
+        sw = Math.sin(ag * 0.7 + i * 1.9) * 7 * u,
+        g = 0.07 + 0.17 * u,
+        z = (20 + u * 50) * s.k;
+      bill(ALP, s.x + dr + sw + (h1 - 0.5) * 22, y, s.y + dr * 0.45 + (hs(s.sd + i * 5.3) - 0.5) * 22, z, [g, g * 0.97, g * 0.94, 0.92 * env * Math.min(1, u * 9) * Math.pow(1 - u, 0.8)], 4, R_, U_);
+    }
+    if (ag < 14)
+      for (let i = 0; i < 4; i++) {
+        const f = (1 - ag / 14) * (0.75 + 0.25 * Math.sin(G.time * (17 + i * 3) + i)),
+          a = i * 1.7 + s.sd;
+        bill(ADD, s.x + Math.cos(a) * 17, 5 + 4 * f, s.y + Math.sin(a) * 17, 9 * f + 2, [1, 0.5, 0.12, 0.55 * f], 2, R_, U_);
+      }
+  }
+}
 function fxGeom(R_, U_, vis, T) {
   const rain = G.weather === 'rain';
   const t = G.time;
+  smolder3D(R_, U_, vis);
   // 焦げ跡
   for (const s of scorch) {
     if (vis(s.x, s.y, 900) < 0) continue;
-    const a = Math.max(0, 1 - (t - s.t) / 90);
+    // 45秒は濃いまま、そのあと45秒かけて薄れる
+    const ag = t - s.t,
+      u = clamp((ag - 45) / 45, 0, 1),
+      a = 1 - u * u * (3 - 2 * u);
     if (a <= 0) continue;
-    ellipseY(ALP, s.x, s.y, s.r, s.r * 0.82, 0.26, [0.03, 0.03, 0.03, 0.62 * a], 4, 18);
-    ellipseY(ALP, s.x + 3, s.y - 2, s.r * 0.55, s.r * 0.5, 0.29, [0, 0, 0, 0.4 * a], 4, 12);
+    blot(ALP, s.x, 0.27, s.y, 1, 0, 0, 0, 1, s.r, s.r, a * 0.86, s, 20);
+    // 直後は中心がくすぶって赤い
+    if (ag >= 0 && ag < 9) fan(ADD, s.x, s.y, 0.34, s.r * 0.42, [1, 0.32, 0.07, 0.42 * Math.pow(1 - ag / 9, 1.6) * (0.85 + 0.15 * Math.sin(t * 13 + s.x))], 2, 12);
   }
   // 110番の現場：昇る赤い光の輪
   for (const inc of INC) {
@@ -55683,9 +56075,10 @@ function drawParts3(R_, U_, vis) {
 // ---- ポストエフェクト
 const PP = { on: false, ok: true, w: 0, h: 0, hi: false, S: null, A: null, B: null, C: null, D: null };
 const PP_VS = `attribute vec2 aQ;varying vec2 vUv;void main(){vUv=aQ*0.5+0.5;gl_Position=vec4(aQ,0.0,1.0);}`;
+// 光る所を取り出す。色の濃い光（ネオン・パトライト・信号）は多めに（v86：st＝色の濃さ）
 const PP_BRIGHT = `precision mediump float;varying vec2 vUv;uniform sampler2D uT;uniform vec2 uPx;uniform float uTh;
 void main(){vec4 a=texture2D(uT,vUv+uPx*vec2(-1.0,-1.0)),b=texture2D(uT,vUv+uPx*vec2(1.0,-1.0)),c=texture2D(uT,vUv+uPx*vec2(-1.0,1.0)),d=texture2D(uT,vUv+uPx*vec2(1.0,1.0));
- vec3 s=a.rgb*a.a+b.rgb*b.a+c.rgb*c.a+d.rgb*d.a;vec3 m=(a.rgb+b.rgb+c.rgb+d.rgb)*0.25;float l=dot(m,vec3(0.299,0.587,0.114));gl_FragColor=vec4(s*0.3+m*smoothstep(uTh,1.0,l)*0.5,1.0);}`;
+ vec3 s=a.rgb*a.a+b.rgb*b.a+c.rgb*c.a+d.rgb*d.a;vec3 m=(a.rgb+b.rgb+c.rgb+d.rgb)*0.25;float l=dot(m,vec3(0.299,0.587,0.114));float mx=max(s.r,max(s.g,s.b)),mn=min(s.r,min(s.g,s.b));float st=mx>0.001?(mx-mn)/mx:0.0;gl_FragColor=vec4(s*(0.3+0.22*st)+m*smoothstep(uTh,1.0,l)*0.5,1.0);}`;
 const PP_BLUR = `precision mediump float;varying vec2 vUv;uniform sampler2D uT;uniform vec2 uDir;
 void main(){vec3 c=texture2D(uT,vUv).rgb*0.2270270;c+=(texture2D(uT,vUv+uDir*1.3846154).rgb+texture2D(uT,vUv-uDir*1.3846154).rgb)*0.3162162;c+=(texture2D(uT,vUv+uDir*3.2307692).rgb+texture2D(uT,vUv-uDir*3.2307692).rgb)*0.0702703;gl_FragColor=vec4(c,1.0);}`;
 const PP_COMP = `precision highp float;varying vec2 vUv;uniform sampler2D uT;uniform sampler2D uB1;uniform sampler2D uB2;uniform vec2 uRes;uniform float uTime;
@@ -55811,11 +56204,12 @@ function ppSetup(w, h) {
     bh = Math.max(8, h >> 2);
   PP.A = mkRT(bw, bh);
   PP.B = mkRT(bw, bh);
-  if (hi) {
+  {
+    // 広いにじみ（1/8 の大きさなので軽い）。v86 から標準画質でも使う
     PP.C = mkRT(Math.max(4, bw >> 1), Math.max(4, bh >> 1));
     PP.D = mkRT(Math.max(4, bw >> 1), Math.max(4, bh >> 1));
   }
-  PP.on = PP.S.ok && PP.A.ok && PP.B.ok && (!hi || (PP.C.ok && PP.D.ok));
+  PP.on = PP.S.ok && PP.A.ok && PP.B.ok && PP.C.ok && PP.D.ok;
   PP.w = w;
   PP.h = h;
   PP.hi = hi;
@@ -55861,11 +56255,12 @@ function ppEnd() {
   blur(A, A, B, 1);
   blur(A, A, B, 1.6);
   let b2 = A;
-  if (PP.hi) {
+  {
     const Cc = PP.C,
       D = PP.D;
     blur(A, D, Cc, 1.2);
     blur(D, D, Cc, 1.8);
+    if (PP.hi) blur(D, D, Cc, 2.8); // 高画質はもう一段広く
     b2 = D;
   }
   const gr = GRADE[G.tod] || GRADE[0],
@@ -55938,7 +56333,7 @@ function ppEnd() {
     gl.activeTexture(gl.TEXTURE0);
     gl.uniform2f(L.uRes, S.w, S.h);
     gl.uniform1f(L.uTime, G.time % 600);
-    gl.uniform1f(L.uBloom, gr.b + (rain ? 0.15 : 0));
+    gl.uniform1f(L.uBloom, (gr.b + (rain ? 0.15 : 0)) * (PP.hi ? 1 : 0.86));
     gl.uniform1f(L.uMB, mb);
     gl.uniform1f(L.uCA, G.ca);
     gl.uniform1f(L.uHit, G.hitF);
@@ -55950,7 +56345,7 @@ function ppEnd() {
     gl.uniform3fv(L.uLift, gr.l);
     gl.uniform1f(L.uSat, gr.s * (rain ? 0.84 : 1));
     gl.uniform1f(L.uCon, gr.c);
-    gl.uniform1f(L.uB2on, PP.hi ? 1 : 0);
+    gl.uniform1f(L.uB2on, 1);
     gl.uniform1f(L.uExp, (gr.e || 0.8) * (rain ? 1.06 : 1));
     gl.uniform3f(L.uHalo0, haloS[0][0], haloS[0][1], haloS[0][2]);
     gl.uniform3f(L.uHalo1, haloS[1][0], haloS[1][1], haloS[1][2]);
@@ -57531,19 +57926,29 @@ function cycleQ() {
 }
 function setQ(q) {
   G.q = q;
+  G.rs = 2; // 解像度の自動調整は等倍から
   store.set('q', q);
   resize(); // 解像度（DPR）も画質で変わる
   if (gl3ok) setupShadow();
   refreshLabels();
 }
-// 自動：勤務中のフレームの速さを見る。重い（45fps未満が4秒続く）と1段下げ、余裕（58fps以上が12秒続く）があると1段上げる。
-// 下げた直後は30秒、上げた直後は8秒は変えない（境目で行ったり来たりしない）
-const AQ = { ema: 1 / 60, slow: 0, fast: 0, cool: 3 };
+// 自動：勤務中のフレームの速さを見る（調整したことは表示しない）。
+//   とても重い（38fps未満）：画質を1段下げる。少し重い（45fps未満が4秒）：先に3Dの解像度だけを下げ、下げきってから画質を下げる。
+//   長く遊んで端末が熱くなった時（前は58fps出ていたのに、54fps未満が10秒）：解像度を1段下げる。
+//   余裕（58fps以上が12秒続く）：解像度を戻す → 画質を上げる → いちばん上なら、端末の範囲で解像度をさらに上げる（最大1.3倍）。
+//   画質を下げた直後は30秒、ほかは8〜10秒は変えない。上げて25秒以内に重くなったら、4分は上げない（行ったり来たりしない）
+const AQ = { ema: 1 / 60, slow: 0, fast: 0, cool: 3, mild: 0, best: 0, t: 0, upT: -1e9, hold: 0 };
+function setRS(n) {
+  G.rs = n;
+  if (gl) resize3();
+}
 function autoQ(dt) {
   if (!G.qAuto || document.hidden || dt <= 0) return;
+  AQ.t += dt;
   AQ.ema += (dt - AQ.ema) * 0.08;
   AQ.cool -= dt;
   const fps = 1 / AQ.ema;
+  AQ.best = Math.max(AQ.best, fps);
   if (fps < 45) {
     AQ.slow += dt;
     AQ.fast = 0;
@@ -57554,18 +57959,32 @@ function autoQ(dt) {
     AQ.slow = Math.max(0, AQ.slow - dt);
     AQ.fast = 0;
   }
+  AQ.mild = fps < 54 && AQ.best > 57 ? AQ.mild + dt : Math.max(0, AQ.mild - dt * 0.5);
   if (AQ.cool > 0) return;
   const o = ['low', 'std', 'high'],
-    i = o.indexOf(G.q);
-  if (AQ.slow >= 4 && i > 0) {
-    setQ(o[i - 1]);
-    AQ.cool = 30;
-    AQ.slow = AQ.fast = 0;
-  } else if (AQ.fast >= 12 && i < 2) {
-    setQ(o[i + 1]);
+    i = o.indexOf(G.q),
+    rs = G.rs == null ? 2 : G.rs;
+  let up = false;
+  if (AQ.slow >= 4 && (i > 0 || rs > 0)) {
+    if ((fps >= 38 && rs > 0) || i === 0) {
+      setRS(rs - 1);
+      AQ.cool = 8;
+    } else {
+      setQ(o[i - 1]);
+      AQ.cool = 30;
+    }
+  } else if (AQ.mild >= 10 && rs > 0) {
+    setRS(rs - 1);
+    AQ.cool = 10;
+  } else if (AQ.fast >= 12 && AQ.t >= AQ.hold && (rs < 2 || i < 2 || (rs < 4 && DPR3 < (window.devicePixelRatio || 1) - 0.05))) {
+    up = true;
+    if (rs < 2 || i === 2) setRS(rs + 1);
+    else setQ(o[i + 1]);
     AQ.cool = 8;
-    AQ.slow = AQ.fast = 0;
-  }
+  } else return;
+  if (up) AQ.upT = AQ.t;
+  else if (AQ.t - AQ.upT < 25) AQ.hold = AQ.t + 240;
+  AQ.slow = AQ.fast = AQ.mild = 0;
 }
 function refreshLabels() {
   $('langBtn').textContent = T_('🌐 言語：日本語');
@@ -57919,6 +58338,7 @@ function togglePause() {
   }
   plockExit();
   G.paused = true;
+  HAP.stop();
   SND.engine(0, false);
   SND.siren(0);
   flySndStop(); // トマホーク・ドローンの飛んでいる音（再開すると鳴らし直す。sim/ctrl.js）
@@ -58160,6 +58580,7 @@ function guideSp() {
     sub('⚓ イージス艦') +
     gList([
       T_`<b>⚓イージス艦</b>（お台場の南の岸）：${BAL.aegis.rank}以上（チート装備なら誰でも）が乗艦できる。CIC（全体マップ）で抗争を選んで<b>🚀トマホーク</b>。${BAL.aegis.cd}秒ごとに発射でき、発射から着弾までの映像は10秒以内。`,
+      '1回の発射で3発の斉射。2・3発目は演出で、威力・点数・器物損壊は1発分（敵ヘリには1発だけ）',
       T_('1〜2発で鎮圧（敵・敵の車・逃走車を吹き飛ばす。市民は吹き飛ぶだけ）。ヘリのミサイルと同じチート扱い（点数25%・治安回復は半分・表彰なし）')
     ]) +
     sub('🛸 ドローン基地') +
@@ -58587,6 +59008,11 @@ function frame(now) {
     if (G.hitStop > 0) {
       G.hitStop -= dt;
       sdt = 0;
+    } else if (G.impT > 0) {
+      // トマホークの着弾の瞬間：いちど止まるほど遅くしてから、なめらかに戻す（sim/aegis.js。v86）
+      G.impT -= dt;
+      const u = clamp(1 - G.impT / IMP_T, 0, 1);
+      sdt *= 0.16 + 0.84 * u * u * u;
     } else if (G.slowT > 0) {
       G.slowT -= dt;
       sdt *= BAL.chain.slow;
@@ -58621,17 +59047,38 @@ function frame(now) {
 if (LANG === 'ja') refreshMenu();
 else i18nRefresh(); // 保存した言語が英語なら、ページの文も訳す（i18n/i18n.js）
 $('touch').style.visibility = 'hidden';
+// 起動画面の進み具合（v86）。街を作る間（init3D）は画面の処理が止まるので、先に「0.8 までゆっくり進む」動きを始めておく
+function bootBar(to, sec, t) {
+  const b = $('lprog');
+  if (b) {
+    b.style.transitionDuration = sec + 's';
+    b.style.transform = `scaleX(${to})`;
+  }
+  if (t) document.querySelector('#loading .ld').textContent = T_(t);
+}
+const bootNext = f => setTimeout(f, 34); // 進み具合を描いてから次へ
+bootBar(0.8, 2.6);
 setTimeout(() => {
   init3D();
+  bootBar(0.92, 0.12, '街に人を配置中…');
+  bootNext(bootPop);
+}, 60);
+function bootPop() {
   initPop();
   for (let k = 0; k < 40; k++) stepWorld(0.05);
-  $('loading').style.display = 'none';
+  bootBar(1, 0.12, '出勤準備完了');
+  bootNext(bootDone);
+}
+function bootDone() {
+  const ld = $('loading');
+  ld.classList.add('out');
+  setTimeout(() => (ld.style.display = 'none'), 430);
   if (G.err3d) showMsg('3D表示に対応していないため2D表示にしました', 4);
   refreshLabels();
   buildVsel();
   last = performance.now();
   requestAnimationFrame(frame);
-}, 60);
+}
 window.__T = {
   // 言語（i18n/i18n.js）。テスト用：setLang('en')、MISS＝英語モードで辞書になかった文
   T_,
@@ -58932,6 +59379,7 @@ window.__T = {
   fireProjectile,
   cycleView,
   HAP,
+  SMOLD,
   CAMK,
   camKick,
   plockOn,
