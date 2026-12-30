@@ -3,7 +3,7 @@
   "short_name": "警視庁24時",
   "start_url": "./",
   "scope": "./",
-  "display": "fullscreen",
+  "display": "standalone",
   "orientation": "landscape",
   "background_color": "#05070d",
   "theme_color": "#0b1630",
