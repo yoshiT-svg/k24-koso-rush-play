@@ -515,14 +515,62 @@ body.invcine #raptorOv {
   display: none;
 }
 #menu {
+  align-items: stretch;
+  justify-content: flex-start;
+  overflow: hidden;
+  background: #05070d;
+}
+/* タイトル背景画の層（v91。ゆっくり寄る・流れるドリフトで静止画に動きをつける） */
+#menu::before {
+  content: '';
+  position: absolute;
+  inset: -4%;
+  background-image: var(--title-art, none);
+  background-size: cover;
+  background-position: center;
+  z-index: 0;
+  animation: menuBgDrift 38s ease-in-out infinite alternate;
+}
+@keyframes menuBgDrift {
+  from {
+    transform: scale(1.02) translate(0, 0);
+  }
+  to {
+    transform: scale(1.1) translate(-1.6%, -1.2%);
+  }
+}
+/* 左パネル側を暗くするグラデーション（従来の #menu 背景を分離） */
+#menu::after {
+  content: '';
+  position: absolute;
+  inset: 0;
   background: linear-gradient(
     90deg,
     rgba(3, 6, 14, 0.92) 0%,
-    rgba(3, 6, 14, 0.75) 36%,
-    rgba(3, 6, 14, 0) 68%
+    rgba(3, 6, 14, 0.78) 36%,
+    rgba(3, 6, 14, 0.3) 68%,
+    rgba(3, 6, 14, 0.45) 100%
   );
-  align-items: stretch;
-  justify-content: flex-start;
+  z-index: 1;
+  pointer-events: none;
+}
+/* 雨と赤色灯の映り込みを描くキャンバス（menu.js の menuRainStart） */
+#menuRain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+#menu .mpanel {
+  position: relative;
+  z-index: 3;
+}
+@media (prefers-reduced-motion: reduce) {
+  #menu::before {
+    animation: none;
+  }
 }
 .mpanel {
   width: min(400px, 100%);
@@ -4348,6 +4396,7 @@ html[lang="en"] .np .rec dl {
   <div class="tb ub" id="tScope" data-u="scope" hidden>🔭<small>スコープ</small></div>
 </div>
 <div id="menu" class="ov">
+  <canvas id="menuRain"></canvas>
   <div class="mpanel">
     <div class="mtop"><div class="logo"><div class="lg1">警視庁24時</div><div class="lg2">TOKYO KOSO RUSH</div><div class="lg3">警視庁 vs 東京の9勢力</div></div><div class="mtr"><div id="langSel" role="group" aria-label="言語 / Language"><button data-l="ja" lang="ja">日本語</button><button data-l="en" lang="en">English</button></div><div id="mRank"></div></div></div>
     <div class="tag" id="menuSub">警視庁の警察官として、6大ヤクザ・中国マフィア・アメリカンギャング・トクリュウが抗争する東京を守れ。110番に急行し、なるべく弱い武器で制圧・確保すれば表彰状。</div>
@@ -4481,7 +4530,7 @@ try{if(localStorage.getItem('k24_lang')==='"en"'){document.documentElement.lang=
 <script>
 (()=>{
 'use strict';
-const BUILD_ID='82d87b6e6c';window.__BUILD=BUILD_ID;
+const BUILD_ID='05147cd338';window.__BUILD=BUILD_ID;
 // 共通の土台：DOM参照・保存(store)・乱数(RR)・数学ヘルパー
 const $ = id => document.getElementById(id);
 const cv = $('c');
@@ -59433,15 +59482,79 @@ document.querySelectorAll('#diffSel button').forEach(
     })
 );
 const MENU_SUB0 = $('menuSub').textContent;
-// タイトル背景画（v90。Geminiイラストを assets/art.js に埋め込み。パネルの左グラデーションは従来どおり重ねる）
-let menuArtDone = false;
+// タイトル背景画（v90。Geminiイラストを assets/art.js に埋め込み、#menu::before の層に渡す）
+// v91：静止画に動きをつける（CSSのドリフト＋この雨キャンバス。メニューを閉じたら止まる）
+let menuArtDone = false,
+  menuRainRun = false;
 function menuArt() {
-  if (menuArtDone || typeof TITLE_ART === 'undefined') return;
-  menuArtDone = true;
-  const m = $('menu');
-  m.style.backgroundImage = 'linear-gradient(90deg, rgba(3,6,14,0.92) 0%, rgba(3,6,14,0.78) 36%, rgba(3,6,14,0.30) 68%, rgba(3,6,14,0.45) 100%), url(' + TITLE_ART + ')';
-  m.style.backgroundSize = 'cover, cover';
-  m.style.backgroundPosition = 'center, center';
+  if (!menuArtDone && typeof TITLE_ART !== 'undefined') {
+    menuArtDone = true;
+    const m = $('menu');
+    if (m.style.setProperty) m.style.setProperty('--title-art', 'url(' + TITLE_ART + ')');
+  }
+  menuRainStart();
+}
+function menuRainStart() {
+  if (menuRainRun) return;
+  const cv = $('menuRain');
+  if (!cv || !cv.getContext) return;
+  const cx = cv.getContext('2d');
+  if (!cx || !cx.createRadialGradient) return;
+  menuRainRun = true;
+  let W = 0,
+    H = 0;
+  const rs = () => {
+    const d = Math.min(1.5, window.devicePixelRatio || 1);
+    W = cv.width = Math.max(2, Math.floor(cv.clientWidth * d));
+    H = cv.height = Math.max(2, Math.floor(cv.clientHeight * d));
+  };
+  rs();
+  const drops = [];
+  for (let i = 0; i < 110; i++) drops.push({ x: Math.random(), y: Math.random(), s: 0.55 + Math.random() * 0.8, l: 0.5 + Math.random() * 0.5 });
+  let last = performance.now(),
+    glowT = 0;
+  const step = now => {
+    if ($('menu').hidden || document.hidden) {
+      menuRainRun = false;
+      return;
+    }
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (cv.clientWidth && cv.width !== Math.floor(cv.clientWidth * Math.min(1.5, window.devicePixelRatio || 1))) rs();
+    cx.clearRect(0, 0, W, H);
+    // パトカーの赤色灯の映り込み（画面の下のほうに赤と青が交互にゆっくり広がる）
+    glowT += dt;
+    const ph = glowT % 2.6,
+      red = ph < 1.3,
+      ga = 0.1 * (0.55 + 0.45 * Math.sin((ph / 1.3) * Math.PI)),
+      gx = W * (red ? 0.6 : 0.66),
+      gy = H * 0.88,
+      gr = cx.createRadialGradient(gx, gy, 0, gx, gy, W * 0.3);
+    gr.addColorStop(0, red ? 'rgba(255,60,50,' + ga + ')' : 'rgba(70,130,255,' + ga + ')');
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    cx.fillStyle = gr;
+    cx.fillRect(0, 0, W, H);
+    // 雨（少し斜めに落ちる細い筋）
+    cx.strokeStyle = 'rgba(174,194,224,0.34)';
+    cx.lineWidth = Math.max(1, W / 900);
+    cx.beginPath();
+    for (const d of drops) {
+      d.y += d.s * dt * 0.9;
+      d.x += dt * 0.03;
+      if (d.y > 1.02) {
+        d.y = -0.05;
+        d.x = Math.random();
+      }
+      const x = d.x * W,
+        y = d.y * H,
+        len = d.l * H * 0.035;
+      cx.moveTo(x, y);
+      cx.lineTo(x - len * 0.18, y + len);
+    }
+    cx.stroke();
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 function refreshMenu() {
   menuArt();
